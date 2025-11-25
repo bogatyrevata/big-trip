@@ -1,0 +1,17 @@
+# Файлы и папки операционной системы
+.DS_Store
+Thumbs.db
+
+# Файлы редактора
+.idea
+*.sublime*
+.vscode
+
+# Вспомогательные файлы
+*.log*
+node_modules/
+
+# Собранные файлы (допишите самостоятельно)
+build/
+
+echo -e "\n# macOS system files\n.DS_Store\n.AppleDouble\n.Spotlight-V100\n.Trashes" >> .gitignore
