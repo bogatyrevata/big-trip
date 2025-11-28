@@ -1,37 +1,36 @@
 import AbstractView from '../framework/view/abstract-view.js';
-import {SortType} from '../const.js';
+import { SortType } from '../const.js';
 
-const createSortTemplate = (currentSortType) => (
-  `<form class="trip-events__trip-sort  trip-sort" action="#" method="get">
-    <div class="trip-sort__item  trip-sort__item--day">
-      <input id="sort-day" class="trip-sort__input  visually-hidden" type="radio" name="trip-sort" value="sort-day"
-        ${currentSortType === SortType.DAY ? 'checked' : ''}>
-      <label class="trip-sort__btn" for="sort-day" data-sort-type="${SortType.DAY}">Day</label>
-    </div>
+const SORT_ITEMS = [
+  { type: SortType.DAY,   label: 'Day',    disabled: false,  modifier: 'day' },
+  { type: SortType.EVENT, label: 'Event',  disabled: true,   modifier: 'event' },
+  { type: SortType.TIME,  label: 'Time',   disabled: false,  modifier: 'time' },
+  { type: SortType.PRICE, label: 'Price',  disabled: false,  modifier: 'price' },
+  { type: SortType.OFFER, label: 'Offers', disabled: true,   modifier: 'offer' },
+];
 
-    <div class="trip-sort__item  trip-sort__item--event">
-      <input id="sort-event" class="trip-sort__input  visually-hidden" type="radio" name="trip-sort" value="sort-event" disabled>
-      <label class="trip-sort__btn" for="sort-event">Event</label>
+const createSortTemplate = (currentSortType) => {
+  const itemsMarkup = SORT_ITEMS.map(({ type, label, disabled, modifier }) => `
+    <div class="trip-sort__item trip-sort__item--${modifier}">
+      <input
+        id="sort-${type}"
+        class="trip-sort__input visually-hidden"
+        type="radio"
+        name="trip-sort"
+        value="${type}"
+        ${disabled ? 'disabled' : ''}
+        ${currentSortType === type ? 'checked' : ''}
+      >
+      <label class="trip-sort__btn" for="sort-${type}">${label}</label>
     </div>
+  `).join('');
 
-    <div class="trip-sort__item  trip-sort__item--time">
-      <input id="sort-time" class="trip-sort__input  visually-hidden" type="radio" name="trip-sort" value="sort-time"
-        ${currentSortType === SortType.TIME ? 'checked' : ''}>
-      <label class="trip-sort__btn" for="sort-time" data-sort-type="${SortType.TIME}">Time</label>
-    </div>
-
-    <div class="trip-sort__item  trip-sort__item--price">
-      <input id="sort-price" class="trip-sort__input  visually-hidden" type="radio" name="trip-sort" value="sort-price"
-        ${currentSortType === SortType.PRICE ? 'checked' : ''}>
-      <label class="trip-sort__btn" for="sort-price" data-sort-type="${SortType.PRICE}">Price</label>
-    </div>
-
-    <div class="trip-sort__item  trip-sort__item--offer">
-      <input id="sort-offer" class="trip-sort__input  visually-hidden" type="radio" name="trip-sort" value="sort-offer" disabled>
-      <label class="trip-sort__btn" for="sort-offer">Offers</label>
-    </div>
-  </form>`
-);
+  return `
+    <form class="trip-events__trip-sort trip-sort" action="#" method="get">
+      ${itemsMarkup}
+    </form>
+  `;
+};
 
 export default class SortView extends AbstractView {
   #currentSortType;
@@ -45,17 +44,19 @@ export default class SortView extends AbstractView {
     return createSortTemplate(this.#currentSortType);
   }
 
-  setSortTypeChangeHandler = (callback) => {
+  setSortTypeChangeHandler(callback) {
     this._callback.sortTypeChange = callback;
-    this.element.addEventListener('click', this.#sortTypeChangeHandler);
-  };
+    this.element.addEventListener('change', this.#sortTypeChangeHandler);
+  }
 
   #sortTypeChangeHandler = (evt) => {
-    const label = evt.target.closest('label[data-sort-type]');
-    if (!label) {
-      return;
-    }
+    const input = evt.target;
 
-    this._callback.sortTypeChange(label.dataset.sortType);
+    if (input.name !== 'trip-sort') return; // реагируем только на сортировку
+
+    const sortType = input.value;
+    this.#currentSortType = sortType;
+
+    this._callback.sortTypeChange(sortType);
   };
 }
