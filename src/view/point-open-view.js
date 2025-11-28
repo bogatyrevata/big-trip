@@ -326,6 +326,26 @@ export default class PointOpenView extends AbstractStatefulView {
     };
   };
 
+  // Установка обработчиков кликов на кнопки формы
+  #setFormClickHandler() {
+    this.element.addEventListener('click', (evt) => {
+      if (evt.target.closest('.event__save-btn')) {
+        evt.preventDefault();
+        this._callback.savePointClick?.(PointOpenView.parseStateToPoint(this._state));
+      }
+
+      if (evt.target.closest('.event__reset-btn')) {
+        evt.preventDefault();
+        this._callback.deletePointClick?.(PointOpenView.parseStateToPoint(this._state));
+      }
+
+      if (evt.target.closest('.event__rollup-btn')) {
+        evt.preventDefault();
+        this._callback.closePointClick?.();
+      }
+    });
+  }
+
   // Восстановление обработчиков после перерисовки элемента
   _restoreHandlers = () => {
     this.#typeChangeHandler();
@@ -333,34 +353,20 @@ export default class PointOpenView extends AbstractStatefulView {
     this.#offersChangeHandler();
     this.#setDatepicker();
     this.#priceInputHandler();
+    this.#setFormClickHandler();
   };
 
-  // Обработчик сохранения точки
+ // Установка колбэков
   setSaveClickHandler(callback) {
     this._callback.savePointClick = callback;
-    this.element.querySelector('.event__save-btn')
-      .addEventListener('click', (evt) => {
-        evt.preventDefault();
-        this._callback.savePointClick?.(PointOpenView.parseStateToPoint(this._state));
-      });
   }
-  // Обработчик удаления точки
+
   setDeleteClickHandler(callback) {
-  this._callback.deletePointClick = callback;
-  this.element.querySelector('.event__reset-btn')
-    .addEventListener('click', (evt) => {
-      evt.preventDefault();
-      this._callback.deletePointClick?.(PointOpenView.parseStateToPoint(this._state));
-    });
+    this._callback.deletePointClick = callback;
   }
-  // Обработчик закрытия формы точки
-  setOpenClickHandler(callback) {
+
+  setCloseClickHandler(callback) {
     this._restoreHandlers();
     this._callback.closePointClick = callback;
-    this.element.querySelector('.event__rollup-btn')
-      .addEventListener('click', (evt) => {
-        evt.preventDefault();
-        this._callback.closePointClick();
-      });
   }
 }
