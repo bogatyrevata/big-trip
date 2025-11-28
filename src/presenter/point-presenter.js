@@ -2,6 +2,11 @@ import PointView from '../view/point-view.js';
 import PointOpenView from '../view/point-open-view.js';
 import { render, RenderPosition, replace, remove } from '../framework/render.js';
 
+const Mode = {
+  DEFAULT: 'DEFAULT',
+  EDITING: 'EDITING'
+};
+
 export default class PointPresenter {
   #point = null;
   #pointListContainer = null;
@@ -11,7 +16,7 @@ export default class PointPresenter {
   #destinations = null;
   #offersByType = null;
   #changeMode = null;
-  #mode = 'DEFAULT';  // DEFAULT или EDITING
+  #mode = Mode.DEFAULT;
 
   constructor(pointListContainer, changeData, destinations, offersByType, changeMode) {
     this.#pointListContainer = pointListContainer;
@@ -63,10 +68,17 @@ export default class PointPresenter {
     remove(this.#pointOpenComponent);
   };
 
+    // Метод для сброса view в закрытое состояние
+  resetView = () => {
+    if (this.#mode !== Mode.DEFAULT) {
+      this.#replaceFormToPoint();
+    }
+  };
+
   #replacePointToForm = () => {
-    this.#changeMode(this.#point.id);  // ← передаём ID текущей точки
     this.#pointListContainer.replaceChild(this.#pointOpenComponent.element, this.#pointComponent.element);
-    this.#mode = 'EDITING';
+    this.#changeMode();
+    this.#mode = Mode.EDITING;
     document.addEventListener('keydown', this.onEscKeyDown);
   };
 
@@ -75,15 +87,8 @@ export default class PointPresenter {
     this.#pointComponent.setClickHandler(this.#clickHandler);
     this.#pointComponent.setFavoriteClickHandler(this.#handleFavoriteClick);
     replace(this.#pointComponent, this.#pointOpenComponent);
-    this.#mode = 'DEFAULT';
+    this.#mode = Mode.DEFAULT;
     document.removeEventListener('keydown', this.onEscKeyDown);
-  };
-
-  // Метод для сброса view в закрытое состояние
-  resetView = () => {
-    if (this.#mode !== 'DEFAULT') {
-      this.#replaceFormToPoint();
-    }
   };
 
   onEscKeyDown = (evt) => {

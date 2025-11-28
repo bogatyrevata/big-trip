@@ -134,12 +134,8 @@ export default class TripPresenter {
   };
 
   // Закрываем все открытые формы, кроме текущей
-  #handleModeChange = (currentPointId) => {
-    this.#pointPresenter.forEach((presenter, id) => {
-      if (id !== currentPointId) {  // ← проверяем ID
-        presenter.resetView();
-      }
-    });
+  #handleModeChange = () => {
+    this.#pointPresenter.forEach((presenter) => presenter.resetView());
   };
 
   #renderTrip() {
