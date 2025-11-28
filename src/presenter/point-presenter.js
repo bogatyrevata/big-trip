@@ -35,10 +35,11 @@ export default class PointPresenter {
     );
 
     this.#pointComponent.setClickHandler(this.#clickHandler);
-    this.#pointOpenComponent.setOpenClickHandler(this.#openClickHandler);
+    this.#pointComponent.setFavoriteClickHandler(this.#handleFavoriteClick);
+
+    this.#pointOpenComponent.setCloseClickHandler(this.#closeClickHandler);
     this.#pointOpenComponent.setSaveClickHandler(this.#saveClickHandler);
     this.#pointOpenComponent.setDeleteClickHandler(this.#deleteClickHandler);
-    this.#pointComponent.setFavoriteClickHandler(this.#handleFavoriteClick);
 
     if (prevPointComponent === null || prevPointOpenComponent === null) {
       render(this.#pointComponent, this.#pointListContainer, RenderPosition.BEFOREEND);
@@ -100,7 +101,7 @@ export default class PointPresenter {
     this.#replacePointToForm();
   };
 
-  #openClickHandler = () => {
+  #closeClickHandler = () => {
     this.#replaceFormToPoint();
   };
 
