@@ -1,8 +1,9 @@
+import Observable from '../framework/observable.js';
 import { generatePoint, DESTINATIONS, OFFERS_BY_TYPE } from '../mock/point.js';
 
 const POINTS_COUNT = 10;
 
-export default class PointsModel {
+export default class PointsModel extends Observable {
   #points = Array.from({ length: POINTS_COUNT }, generatePoint);
   #offersByType = OFFERS_BY_TYPE;
 
