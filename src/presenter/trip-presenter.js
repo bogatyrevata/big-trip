@@ -7,6 +7,8 @@ import noPointsView from '../view/no-points-view.js';
 import RouteView from '../view/route-view.js';
 import { sortPointUp, sortPointDown, sortByDay, sortByTime, sortByPrice } from '../utils/point.js';
 import { SortType } from '../const.js';
+import { filter } from '../utils/filter.js';
+import FilterView from '../view/filter-view.js';
 
 export default class TripPresenter {
   #pointListComponent = new PointListView();
@@ -21,14 +23,19 @@ export default class TripPresenter {
   #sourcedTripPoints = [];
   #destinations = [];
   #offersByType = [];
+  #filterModel = null;
 
   constructor(pointContainer) {
     this.#pointContainer = pointContainer;
   }
 
-  init(pointsModel) {
+  init(pointsModel, filterModel) {
     this.#pointsModel = pointsModel;
+    this.#filterModel = filterModel;
+    // Получаем точки из модели
     this.#pointsData = this.#pointsModel.points;
+
+    // Создаем копию исходных точек для сброса сортировки
     this.#sourcedTripPoints = [...this.#pointsModel.points];
 
     // Получаем destinations и offers из модели

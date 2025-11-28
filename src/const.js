@@ -7,4 +7,10 @@ const SortType = {
 
 };
 
-export {SortType};
+const FilterType = {
+  EVERYTHING: 'everything',
+  FUTURE: 'future',
+  PAST: 'past',
+};
+
+export { SortType, FilterType};
